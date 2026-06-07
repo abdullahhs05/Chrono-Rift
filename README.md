@@ -1,4 +1,4 @@
-# Chrono Rift — CS 2006 Operating Systems (Spring 2026)
+# Chrono Rift — Operating Systems 
 
 Multi-process tactical game implementing POSIX shared memory, pthreads, unnamed
 semaphores, and POSIX real-time signals. Full spec: `PROJECT_BRIEF.txt`.
