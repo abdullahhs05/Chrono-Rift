@@ -1,0 +1,126 @@
+Chrono Rift — CS 2006 Operating Systems (Spring 2026)
+Project Statement
+================================================================================
+
+Overview
+--------
+Chrono Rift is a multi-process tactical game. Three separate POSIX processes
+communicate exclusively through a shared memory segment:
+
+  arbiter  — central authority: game state, scheduler, action execution
+  hip      — human input and graphical rendering (one thread per player)
+  asp      — NPC threads (one pthread per enemy slot)
+
+Your implementation must demonstrate correct use of POSIX shared memory, pthreads,
+unnamed semaphores placed in shared memory, process-shared mutexes, and POSIX
+real-time signals for asynchronous events.
+
+Processes and Threads
+---------------------
+1. arbiter (main process)
+   - Creates and owns the POSIX shared-memory segment.
+   - Runs the stamina-based scheduler and executes actions serially.
+   - Forks/exec's asp and hip sibling binaries.
+   - Hosts a deadlock-detection thread over the artifact resource table.
+
+2. hip (human interface process)
+   - One pthread per active player slot.
+   - Only the player whose turn_sem has been posted may read keyboard input.
+   - A separate render thread snapshots shared state and draws the SFML HUD
+     asynchronously (no blocking the scheduler on rendering).
+
+3. asp (automated strategy process)
+   - One pthread per active NPC/enemy slot.
+   - NPC turns time out after 3 seconds and are auto-skipped by the arbiter.
+
+Shared Memory Layout
+--------------------
+All game state lives in a single shm segment (see arbiter/shared.h):
+
+  - GamePhase, seed, player/enemy counts, phase flags
+  - Entity array (players + enemies): HP, stamina, inventory, stun state
+  - Per-entity turn_sem and action_ready semaphores (pshared)
+  - state_mutex, resource_mutex, log_mutex (PTHREAD_PROCESS_SHARED)
+  - Artifact resource table (Solar Core, Lunar Blade, Eclipse Relic)
+  - Ring-buffer event log
+
+Scheduling
+----------
+- Stamina recharges every TICK_MS (1 s) for all living entities.
+- When an entity's stamina reaches max_stamina, the scheduler selects them.
+- Only one entity acts at a time (gs->active_global); others wait on turn_sem.
+- After acting, stamina is drained to 0 (except ACT_SKIP retains 50%).
+- NPC turn timeout: sem_timedwait with 3 s deadline → auto ACT_SKIP.
+
+Actions (enum ActionType in shared.h)
+-------------------------------------
+  ACT_STRIKE      — damage a target enemy
+  ACT_EXHAUST     — drain target enemy stamina
+  ACT_USE_WEAPON  — use an inventory weapon; artifact weapons stun 3 s
+  ACT_SWAP_IN     — swap a weapon from long-term storage into inventory
+  ACT_HEAL        — restore 10% of max HP
+  ACT_SKIP        — skip turn, keep 50% stamina
+  ACT_ULTIMATE    — requires Solar Core + Lunar Blade; SIGSTOP asp 10 s
+  ACT_ACQUIRE     — request an artifact (registers waiter if held)
+  ACT_RELEASE     — release a held artifact
+  ACT_PICKUP      — pick up a dropped weapon (5 s window)
+  ACT_DECLINE     — decline a weapon drop
+
+Inventory (first-fit allocator)
+-------------------------------
+- 20 contiguous slots per entity; weapons occupy slot_size consecutive slots.
+- Long-term storage (LTS) holds up to 32 weapon IDs off-board.
+- When full, inv_make_room evicts a subset of held weapons to make space.
+
+Artifacts and Deadlock Detection
+--------------------------------
+- Three global artifacts: Solar Core, Lunar Blade, Eclipse Relic.
+- ACT_ACQUIRE registers the entity as a waiter when the artifact is held.
+- A background deadlock thread runs DFS on the waits-for graph.
+- On cycle detection, one victim is chosen and forcibly skipped.
+
+Signals
+-------
+- Stun: sigqueue(SIGUSR1) → target thread handles SIGUSR2 → nanosleep(3 s)
+- Ultimate: SIGSTOP on asp process; SIGALRM in arbiter resumes after 10 s
+- Quit: hip sends SIGTERM to arbiter on 'q'
+
+Victory / Defeat
+----------------
+- Win: kill KILL_GOAL (10) enemies.
+- Lose: all players dead.
+- Enemies spawn in waves; dropped weapons have a 5 s pickup window.
+
+CLI Options (arbiter)
+---------------------
+  --seed N          RNG seed (default: your roll number)
+  --players N       party size 1–4
+  --demo            headless scripted demo (no SFML input required)
+  --demo-turns N    force quit after N player turns
+  --multiplayer     wait for separate hip processes (--join <slot>)
+
+§11 Local Multiplayer Bonus
+---------------------------
+Two humans on one machine, each running ./build/hip --join <slot> in a
+separate terminal. Both hip processes attach to the same shm segment.
+The arbiter waits in PHASE_SETUP until all joined[] slots are filled.
+
+Turnaround Analysis (required deliverable)
+------------------------------------------
+At shutdown the arbiter writes:
+  chrono_rift_trace.csv   — per-turn timestamps (turn_start / turn_end)
+  chrono_rift_summary.txt — per-entity wait/burst statistics
+
+Generate report.pdf with:
+  python3 tools/generate_report.py
+
+Submission Layout
+-----------------
+  arbiter/   hip/   asp/   launcher/
+  Makefile   Dockerfile   requirements.txt
+  PROJECT_BRIEF.txt   BUILD.md   README.md
+  tools/generate_report.py
+  report.pdf (turnaround analysis from an 80-turn demo run)
+
+Build note: binaries are emitted to build/ because source folders arbiter/,
+hip/, asp/ would collide with root-level binary names on POSIX filesystems.

@@ -1,0 +1,14 @@
+
+=== Chrono Rift turnaround summary ===
+phase=4 seed=240673 players=2 enemies=9 kills=0
+P1      turns=1    avg_wait_ms=0.00    avg_burst_ms=5388.43  total_wait_ms=0.00      total_burst_ms=5388.43 
+P2      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E1      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E2      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E3      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E4      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E5      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E6      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E7      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E8      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    
+E9      turns=0    avg_wait_ms=0.00    avg_burst_ms=0.00    total_wait_ms=0.00      total_burst_ms=0.00    

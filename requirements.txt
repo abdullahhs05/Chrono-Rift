@@ -1,0 +1,10 @@
+# requirements.txt
+# List any EXTRA apt packages your code needs beyond the Dockerfile defaults.
+# Leave blank (or with comments only) if nothing extra is required.
+#
+# Python packages for report generation (install inside Docker with pip):
+# matplotlib
+#
+# Example apt extras:
+# libboost-all-dev
+# libjpeg-dev

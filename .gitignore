@@ -1,0 +1,16 @@
+build/
+*.o
+chrono_rift_trace.csv
+chrono_rift_summary.txt
+chrono_rift_events.log
+chrono_rift_log.txt
+*.log
+SFML-2.6.1/lib/
+SFML-2.6.1/share/
+SFML-2.6.1/pkgconfig/
+# report.pdf is committed (submission artifact). Regenerate with:
+#   python3 tools/generate_report.py --demo-log arbiter.log
+
+# test artifacts (not part of submission)
+tui-screenshot-plan.md
+arbiter.log
